@@ -570,7 +570,7 @@ HAVING COUNT(*) > 2;
 | Filters individual rows BEFORE grouping | Filters whole GROUPS after aggregation |
 | Cannot use aggregate functions | Can use aggregate functions |
 
-**Analogy:** WHERE is a bouncer checking IDs before people enter the club (per-person). HAVING is checking if a *group's table* has enough people sitting at it after they've already been seated.
+**Analogy:** WHERE is a bouncer checking IDs before people enter the COLLEGE (per-person). HAVING is checking if a *group's table* has enough people sitting at it after they've already been seated.
 
 NULL handling in aggregates: NULLs are discarded before computing. If ALL values are NULL → COUNT returns 0, others return NULL.
 
