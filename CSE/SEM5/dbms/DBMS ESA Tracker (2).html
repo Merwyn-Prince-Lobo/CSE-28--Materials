@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DBMS ESA Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5b6783;--line:#d5dbe7;--accent:#2b59ff;--gap:#ffe45c;--gapink:#4a3b00;--ok:#1f9d6b;--hi:#d6336c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--card:#18203a;--ink:#e8ecf8;--mute:#98a3c2;--line:#2b3556;--accent:#7b96ff;--gap:#5b4b00;--gapink:#ffe98a;--ok:#4cd39b;--hi:#ff7aa8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1524;--card:#18203a;--ink:#e8ecf8;--mute:#98a3c2;--line:#2b3556;--accent:#7b96ff;--gap:#5b4b00;--gapink:#ffe98a;--ok:#4cd39b;--hi:#ff7aa8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:9;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.wrap{max-width:820px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:1.5rem;font-weight:800;margin:0;letter-spacing:-.02em}
+.pct{font-weight:800;font-size:1.3rem;color:var(--accent)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .35s}
+.sub{font-size:.85rem;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub button,.chip{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+main{padding:14px 16px 60px}
+section{margin:22px 0}
+section>h2{font-size:1.15rem;margin:0 0 2px;font-weight:800}
+.meta{font-size:.82rem;color:var(--mute);margin:0 0 8px}
+.mini{height:5px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.mini i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:7px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px}
+.row input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none;cursor:pointer}
+.row label{flex:1;cursor:pointer}
+.t{font-weight:600}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.d{font-size:.82rem;color:var(--mute)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.tag.hot{border-color:var(--hi);color:var(--hi);font-weight:600}
+.tag.gap{background:var(--gap);color:var(--gapink);border-color:transparent;font-weight:600}
+.tag.mine{border-color:var(--accent);color:var(--accent)}
+.x{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 6px}
+details{border-top:1px dashed var(--line);padding:0 12px}
+summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(--accent);font-weight:600}
+.body{padding:2px 0 12px;font-size:.9rem}
+.body p{margin:.4em 0}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:.8rem;line-height:1.45;margin:.5em 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.add{display:flex;gap:6px;margin-top:6px}
+.add input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.add button{font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 14px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chunk{margin:18px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}.ch{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.ch h3{margin:0;font-size:1.02rem;font-weight:800}.vids{display:flex;gap:6px;flex-wrap:wrap}.vids a{font-size:.78rem;font-weight:600;color:#fff;background:var(--hi);border-radius:999px;padding:3px 11px;text-decoration:none}.cn{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:8px 0}.cn .body{padding:0 0 10px}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>DBMS ESA tracker</h1><span class="pct" id="pct">0%</span></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="sub"><span id="count"></span>
+<button class="chip" id="fHot" aria-pressed="false">only asked in PYQs</button>
+<button class="chip" id="fGap" aria-pressed="false">only gaps</button>
+<button class="chip" id="fTodo" aria-pressed="false">only pending</button>
+<button class="chip" id="reset">reset</button></div>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<script>
+// pyq = number of past papers (of 8) that ask it, rough count. g = gap (not in your notes). n = where in notes.
+var DATA=[
+{id:"u1",title:"Unit 1: Database fundamentals",meta:"Flow: watch the video, read the note, tick the boxes. Notes: u1-u2-dbms.md, Unit 1",chunks:[
+{k:'a',title:'Chunk 1: DBMS basics + 3-schema + data models',idx:[0,1,9],vids:[['DBMS vs file system','DBMS vs file system advantages'],['3-schema architecture','three schema architecture data independence DBMS']],note:'<p><b>DBMS over files:</b> less redundancy and inconsistency, data sharing, security, integrity constraints, backup and recovery, concurrent access.</p><p><b>3 levels:</b> external (user views), conceptual (whole logical schema), internal (physical storage).<br><b>Logical independence:</b> change the conceptual schema without changing external views. <b>Physical independence:</b> change storage without changing the conceptual schema.</p><p>Draw the 3-level diagram with the two mappings between levels.</p>'},
+{k:'b',title:'Chunk 2: ER model + ER diagrams',idx:[2,3,8],vids:[['ER model','ER diagram DBMS entity attribute relationship gate smashers'],['ER diagram examples','ER diagram practice problems weak entity participation']],note:'<p><b>Attributes:</b> simple, composite, multivalued (double ellipse), derived (dashed), key (underlined).</p><p><b>Weak entity:</b> no key of its own, depends on an owner via an identifying relationship. Double rectangle, partial key dashed underline.</p><p><b>Cardinality:</b> 1:1, 1:N, M:N. <b>Participation:</b> total (double line) or partial (single line). <b>Recursive relationship:</b> an entity relates to itself, label the roles (supervisor, supervisee).</p><p><b>Method for any ER question:</b> list entities, then attributes and keys, then relationships, then cardinality and participation.</p>'},
+{k:'c',title:'Chunk 3: ER to relational mapping + keys',idx:[4,5],vids:[['ER to tables','ER to relational mapping steps DBMS'],['Keys','super key candidate key primary key foreign key DBMS']],note:'<p><b>7 steps:</b><br>1. Regular entity becomes a table.<br>2. Weak entity becomes a table with the owner PK as FK. PK = owner PK + partial key.<br>3. 1:1: put an FK on one side, preferably the total-participation side.<br>4. 1:N: put an FK on the N side.<br>5. M:N: new table holding both PKs (plus relationship attributes).<br>6. Multivalued attribute: new table with the attribute + owner PK.<br>7. n-ary relationship: new table with an FK to each entity.</p><p><b>Keys:</b> super key (unique), candidate (minimal super key), primary (chosen one), foreign (refers to another table PK).<br><b>Integrity:</b> entity integrity (PK not NULL), referential integrity (FK matches a PK or is NULL).</p>'},
+{k:'d',title:'Chunk 4: Relational algebra',idx:[6],vids:[['Relational algebra','relational algebra select project join division DBMS']],note:'<p><b>Operators:</b> select σ (rows), project π (columns), union, intersection, difference, cartesian product ×, join ⋈, rename ρ, division ÷.</p><p><b>Division</b> is for the words &quot;for every&quot; or &quot;all&quot; (example: companies located in every city). A ÷ B gives the values in A that pair with every row of B.</p><p>Write queries inside-out: filter with σ, join with ⋈, finish with π.</p>'},
+{k:'e',title:'Chunk 5: DDL',idx:[7],vids:[['DDL commands','SQL DDL create alter drop constraints foreign key on delete cascade']],note:'<pre><code>CREATE TABLE emp(\n  ssn CHAR(9) PRIMARY KEY,\n  name VARCHAR(30) NOT NULL,\n  salary INT CHECK (salary &gt; 0),\n  dno INT,\n  FOREIGN KEY (dno) REFERENCES dept(dno)\n    ON DELETE SET NULL ON UPDATE CASCADE);</code></pre><p>Referential actions on parent delete or update: CASCADE (child follows), SET NULL, RESTRICT or NO ACTION (block it). ALTER changes structure, DROP removes the table.</p>'}
+],items:[
+{t:"Database vs file system, DBMS characteristics",n:"U1 §1-2",pyq:5},
+{t:"3-schema architecture, data abstraction, logical and physical independence",n:"U1 §3",pyq:6,d:"Draw the diagram. Define both independences in 1 line each."},
+{t:"ER model terms: multivalued, composite, weak entity, participation, cardinality, recursive",n:"U1 §4",pyq:6},
+{t:"ER diagram practice: hospital, NHL, banking, conference review, reality show",n:"U1 §4",pyq:7,d:"Do at least 3 on paper. Mark cardinality and total/partial participation."},
+{t:"ER to relational mapping: 7 steps",n:"U1 §5",pyq:6,d:"Know how weak entity, 1:1, 1:N, M:N and multivalued attributes are handled."},
+{t:"Keys and relational constraints (primary, candidate, foreign, integrity)",n:"U1 §6",pyq:4},
+{t:"Relational algebra queries (select, project, join, set ops, division)",n:"U1 §7",pyq:6},
+{t:"DDL: CREATE, ALTER, DROP, constraints, referential actions",n:"U1 §8",pyq:4},
+{t:"Min-max notation in ER diagrams",g:1,n:"thin in U1 §4",pyq:1,det:"minmax"},
+{t:"Data models: identify the model from a figure (hierarchical, network, relational)",g:1,n:"thin in U1 §1",pyq:1,det:"dmodel"}]},
+{id:"u2",title:"Unit 2: Advanced SQL",meta:"Flow: watch the video, read the note, tick the boxes. Notes: u1-u2-dbms.md, Unit 2",chunks:[
+{k:'a',title:'Chunk 1: Aggregates, joins, set operations',idx:[0,1],vids:[['GROUP BY / HAVING','SQL GROUP BY HAVING aggregate functions'],['Joins','SQL joins inner left right full explained']],note:'<p><b>Aggregates:</b> COUNT, SUM, AVG, MIN, MAX. <b>Clause order:</b> SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY. WHERE filters rows before grouping. HAVING filters groups after.</p><p><b>Joins:</b> inner (matches only), left / right outer (all rows from one side, NULL where no match), full outer, natural.</p><p><b>Set ops:</b> need the same number and type of columns. UNION removes duplicates, UNION ALL keeps them, INTERSECT, EXCEPT.</p><p><b>LIKE:</b> % = any string, _ = exactly one character. Example: name LIKE &#39;B__%H&#39; starts with B, ends with H, at least 4 characters.</p>'},
+{k:'b',title:'Chunk 2: Nested subqueries',idx:[2],vids:[['Subqueries','SQL subquery IN EXISTS ALL ANY correlated']],note:'<p>A query inside another query: in WHERE, FROM or SELECT. <b>IN / NOT IN</b> membership, <b>EXISTS</b> true if the subquery returns any row, <b>ALL / ANY</b> compare against every or some value.</p><p>Correlated subquery: the inner query uses a column of the outer query, so it is re-run per outer row.</p><pre><code>SELECT name FROM emp\nWHERE salary &gt; (SELECT AVG(salary) FROM emp);</code></pre>'},
+{k:'c',title:'Chunk 3: Views, access control, differences',idx:[3,4,8],vids:[['Views','SQL views explained'],['DDL vs DML vs DCL','DDL DML DCL TCL commands SQL difference']],note:'<p><b>View:</b> a virtual table defined by a SELECT. It stores no data. <b>GRANT / REVOKE</b> give and remove privileges. <b>Transaction control:</b> COMMIT, ROLLBACK, SAVEPOINT.</p><p>The gap card below has the 4 &quot;differentiate&quot; questions (ALTER vs UPDATE, DELETE vs DROP, inner vs right outer, table vs view).</p>'},
+{k:'d',title:'Chunk 4: Triggers, procedures, functions',idx:[5,6],vids:[['Triggers','SQL triggers before after insert MySQL'],['Stored procedures','MySQL stored procedure and function tutorial']],note:'<p><b>Trigger:</b> code that runs automatically on INSERT, UPDATE or DELETE, BEFORE or AFTER. Inside, NEW and OLD refer to the row.</p><pre><code>CREATE TRIGGER chk_age BEFORE INSERT ON student\nFOR EACH ROW\nBEGIN\n  IF NEW.age &lt; 18 THEN\n    SIGNAL SQLSTATE &#39;45000&#39;\n    SET MESSAGE_TEXT = &#39;Age must be 18+&#39;;\n  END IF;\nEND;</code></pre><p><b>Procedure:</b> stored program run with CALL, can take IN / OUT parameters. <b>Function:</b> must RETURN one value and can be used inside a SELECT.</p>'},
+{k:'e',title:'Chunk 5: Python DB connectivity',idx:[7],vids:[['Python + MySQL','python mysql connector insert commit tutorial']],note:'<p>Flow: connect, make a cursor, execute, commit, close. Full code is in the yellow card below.</p>'}
+],items:[
+{t:"Aggregates, GROUP BY, HAVING",n:"U2 §3",pyq:4},
+{t:"Joins and set operations (UNION, UNION ALL, INTERSECT, EXCEPT)",n:"U2 §2, §4",pyq:4},
+{t:"Nested subqueries (in SELECT, FROM, WHERE), IN / EXISTS / ALL",n:"U2 §5",pyq:4},
+{t:"Views: is the content stored? Example",n:"U2 §7",pyq:3},
+{t:"GRANT, REVOKE, CREATE USER, transaction commands",n:"U2 §7",pyq:2},
+{t:"Triggers: write one (age check, marks check)",n:"U2 §8",pyq:4,d:"Pattern: BEFORE INSERT, IF condition THEN SIGNAL SQLSTATE."},
+{t:"Stored procedures and functions",n:"U2 §9-10",pyq:2},
+{t:"Python DB connectivity: connect, cursor, insert, commit",g:1,pyq:1,det:"python"},
+{t:"Differences: ALTER vs UPDATE, DELETE vs DROP, inner vs right outer join, table vs view",g:1,pyq:1,det:"sqldiff",d:"Asked as a 4-mark differentiate question. Not written as a comparison in your notes."}]},
+{id:"u3",title:"Unit 3: Design concepts",meta:"Flow: watch the video, read the note, tick the boxes. Notes: DBMS_Units_3_4_Notes.md, Unit 3",chunks:[
+{k:'a',title:'Chunk 1: Query processing + optimization',idx:[0],vids:[['Query optimization','query optimization heuristic query tree DBMS']],note:'<p><b>Steps:</b> parse and check, convert to relational algebra (a query tree), optimize, execute.</p><p><b>Heuristic rules:</b> push selections down (filter early), push projections down, turn select + cartesian product into a join, run the most selective or smallest joins first. Cost-based optimizers pick the cheapest plan using table statistics.</p><p>In the answer, draw an unoptimized tree, then the optimized one.</p>'},
+{k:'b',title:'Chunk 2: FDs, Armstrong, closure, keys (numerical)',idx:[1,2],vids:[['Closure + keys','attribute closure candidate key functional dependency DBMS'],['Armstrong axioms','Armstrong axioms functional dependency']],note:'<p><b>FD X→Y:</b> equal X means equal Y.<br><b>Armstrong:</b> reflexive (if Y ⊆ X then X→Y), augmentation (X→Y gives XZ→YZ), transitivity (X→Y and Y→Z give X→Z). Derived: union, decomposition, pseudotransitivity.</p><p><b>Closure X+:</b> start with X. Repeat: for any FD A→B with A inside the current set, add B. Stop when nothing is added.</p><p><b>Candidate key:</b> minimal X with X+ = all attributes. Trick: an attribute that never appears on any right side must be in every key.</p>'},
+{k:'c',title:'Chunk 3: FD equivalence + minimal cover (numerical)',idx:[3,4],vids:[['FD equivalence','equivalence of functional dependency sets DBMS'],['Minimal cover','minimal cover canonical cover DBMS example']],note:'<p><b>F covers G</b> if every FD in G follows from F: for each X→Y in G, compute X+ using F and check Y is inside. <b>F and G are equivalent</b> if F covers G and G covers F.</p><p><b>Minimal cover:</b><br>1. Split every right side into single attributes.<br>2. Remove extraneous attributes from left sides.<br>3. Remove redundant FDs (an FD that follows from the others).</p>'},
+{k:'d',title:'Chunk 4: Normal forms + decomposition',idx:[5,6,7,8],vids:[['1NF 2NF 3NF','normalization 1NF 2NF 3NF BCNF DBMS gate smashers'],['3NF decomposition','3NF synthesis decomposition lossless dependency preserving']],note:'<p><b>1NF:</b> atomic values, no repeating groups.<br><b>2NF:</b> 1NF and no partial dependency (a non-prime attribute depending on part of a candidate key).<br><b>3NF:</b> 2NF and no transitive dependency. For every X→A: X is a superkey or A is a prime attribute.<br><b>BCNF:</b> for every X→A, X is a superkey.</p><p><b>3NF decomposition:</b> take the minimal cover, make one relation per FD (group by left side), add a relation holding a candidate key if none contains one, drop redundant relations.</p><p><b>Lossless join:</b> R1 ∩ R2 must be a key of R1 or R2. <b>4NF / 5NF</b> (MVD, join dependency) are low priority.</p>'}
+],items:[
+{t:"Query processing and optimization, query tree example",n:"3.1-3.2",pyq:3,d:"Show an unoptimized vs optimized tree (push selections down)."},
+{t:"Functional dependencies, Armstrong axioms (reflexive, augmentation, transitivity)",n:"3.3-3.4",pyq:4},
+{t:"Attribute closure and finding candidate keys",n:"3.4-3.5",pyq:5,d:"Numerical. Practice until automatic."},
+{t:"FD set equivalence: does F cover G and G cover F",n:"3.5",pyq:4,d:"Asked 3 times with the same A to C, AC to D example."},
+{t:"Minimal cover algorithm and numerical",n:"3.5",pyq:2},
+{t:"1NF, general 2NF, general 3NF with examples",n:"3.7-3.8",pyq:5,d:"Asked almost every year. Learn one example per form."},
+{t:"Check 3NF and decompose to 2NF and 3NF",n:"3.8, 3.10",pyq:4},
+{t:"BCNF, lossless join, dependency preservation",n:"3.8",pyq:1},
+{t:"4NF, 5NF (MVD, JD)",n:"3.9",pyq:0}]},
+{id:"u4",title:"Unit 4: Next-gen data management",meta:"Flow: watch the video, read the note, tick the boxes. Notes: DBMS_Units_3_4_Notes.md, Unit 4",chunks:[
+{k:'a',title:'Chunk 1: Transactions + ACID',idx:[0],vids:[['ACID','ACID properties DBMS gate smashers'],['States','transaction states DBMS commit rollback']],note:'<p>A transaction is a unit of work (reads and writes) that must run fully or not at all.</p><p><b>States:</b> Active, Partially committed, Committed, Terminated. If something breaks it goes to Failed, then Terminated.</p><p><b>ACID:</b> <b>A</b>tomicity: all or nothing (recovery). <b>C</b>onsistency: constraints still hold afterwards. <b>I</b>solation: nobody sees half-done work (concurrency control). <b>D</b>urability: committed data survives a crash (recovery).</p><p>Use a bank transfer as the example: debit A, credit B.</p>'},
+{k:'b',title:'Chunk 2: Serializability (numerical)',idx:[1],vids:[['Precedence graph','conflict serializability precedence graph DBMS']],note:'<p><b>Conflict</b> = different transactions, same item, at least one is a write (R-W, W-R, W-W).</p><p><b>Steps:</b><br>1. List every conflicting pair in schedule order.<br>2. Draw an edge from the earlier transaction to the later one.<br>3. Cycle = <b>not</b> conflict serializable. No cycle = serializable, and the topological order is the equivalent serial schedule.</p><p>Serial = no interleaving. Serializable = interleaved but equal to some serial order. A bad interleaving gives wrong totals (lost update).</p>'},
+{k:'c',title:'Chunk 3: Locking, 2PL, deadlock',idx:[2,3],vids:[['2PL','two phase locking strict 2PL DBMS'],['Wait-die / wound-wait','wait die wound wait deadlock prevention']],note:'<p><b>Locks:</b> S (shared, read) and X (exclusive, read + write). Only S with S is compatible.</p><p><b>2PL:</b> growing phase (only lock), then shrinking phase (only unlock). It gives serializability but <b>can still deadlock</b>.<br><b>Strict 2PL:</b> hold X locks until commit. <b>Rigorous:</b> hold all locks until commit.</p><p><b>Deadlock:</b> T3 waits for T4 while T4 waits for T3. Detect it with a wait-for graph (a cycle means deadlock), then roll back one victim. Prevent it with wait-die or wound-wait (open the yellow card below).</p>'},
+{k:'d',title:'Chunk 4: Isolation levels',idx:[4],vids:[['Isolation levels','transaction isolation levels dirty read non repeatable phantom']],note:'<p><b>Three problems:</b> dirty read (reading uncommitted data), non-repeatable read (same row, different value on re-read), phantom (new rows appear when a query is re-run).</p><p><b>Levels:</b><br>Read Uncommitted: all three possible.<br>Read Committed: non-repeatable + phantom.<br>Repeatable Read: only phantom (per the standard).<br>Serializable: none.</p><p>MySQL InnoDB default is Repeatable Read. The SQL standard default is Serializable. Higher level = safer but slower.</p>'},
+{k:'e',title:'Chunk 5: NoSQL + MongoDB',idx:[5,6],vids:[['NoSQL + CAP','NoSQL CAP theorem explained'],['MongoDB 100 sec','MongoDB in 100 Seconds Fireship']],note:'<p><b>NoSQL</b> = non-tabular, flexible schema, built to scale out over many machines.</p><p><b>4 types:</b> document (MongoDB, CouchDB), key-value (DynamoDB, Redis), column (Cassandra, HBase), graph (Neo4j).</p><p><b>Characteristics:</b> horizontal scaling (add machines instead of a bigger one), <b>sharding</b> (split data across nodes by hash or range), <b>replication</b> (copies for availability: master-slave or master-master), no fixed schema, eventual consistency.</p><p><b>CAP:</b> Consistency, Availability, Partition tolerance. When the network splits you can keep only two.</p>'},
+{k:'f',title:'Chunk 6: Neo4j (graph DB)',idx:[7],vids:[['Neo4j basics','neo4j cypher basics MATCH CREATE SET REMOVE']],note:'<p><b>Node</b> = entity with a label. <b>Relationship</b> = named, directed link between nodes. Both carry key-value <b>properties</b>.</p><p>Cypher: CREATE, MATCH ... WHERE ... RETURN, SET (add or change a property), REMOVE (drop a property), DELETE (DETACH DELETE if it has relationships), MERGE (create only if missing).</p><p>Difference from ER: relationships are directed, labels are optional, and it is a real working database, not just a design.</p>'},
+{k:'g',title:'Chunk 7: Key-value (Redis + DynamoDB)',idx:[8],vids:[['Redis 100 sec','Redis in 100 Seconds Fireship'],['Redis types','redis data types strings lists hashes sets sorted sets'],['DynamoDB','DynamoDB explained in 5 minutes']],note:'<p><b>Redis:</b> in-memory key-value store, very fast. Types: String (max 512 MB), List, Hash, Set, Sorted set. Keys are unique and use : for hierarchy (user:1:name). EXPIRE, TTL and DEL manage lifetime.</p><p>Commands: SET GET MSET INCR | LPUSH RPUSH LPOP LRANGE | HSET HGET HGETALL | SADD SMEMBERS SISMEMBER | ZADD (score first) ZRANGE ZRANK.</p><p>Uses: cache, sessions, leaderboards, pub/sub. Limits: RAM is costly, data can be lost, no complex queries.</p><p><b>DynamoDB:</b> AWS key-value store. Features and queries are in the yellow card below.</p>'},
+{k:'h',title:'Chunk 8: Vector DB + Next.js (read-only chunk)',idx:[10],vids:[['Vector DB','vector database explained'],['Cosine vs Euclidean','cosine similarity vs euclidean distance embeddings']],note:'<p><b>Embeddings</b> turn text or images into number vectors. Similar meaning = nearby vectors.</p><p><b>Similarity:</b> cosine (angle; distance = 1 minus similarity) vs Euclidean (straight-line distance). <b>KNN</b> is exact but slow. <b>ANN</b> is approximate but fast, e.g. the HNSW graph index.</p><p><b>pgvector:</b> CREATE EXTENSION vector; a VECTOR(n) column; an hnsw index; search with ORDER BY embedding &lt;=&gt; q LIMIT k.</p><p><b>Next.js + SQL:</b> browser, then API route, then check Redis. A hit returns the cache. A miss queries Postgres and caches the result for 60 s.</p>'},
+{k:'i',title:'Chunk 9: Parallel databases (low priority)',idx:[9],vids:[['Parallel DB','parallel database architectures shared nothing shared disk']],note:'<p>Skim only. Learn speedup vs scaleup and the 3 architectures from the yellow card below.</p>'}
+],items:[
+{t:"Transactions and ACID with why each is needed",n:"4.1",pyq:3},
+{t:"Conflict serializability: precedence graph on a schedule",n:"4.2",pyq:3,d:"Numerical. Draw edges, look for a cycle."},
+{t:"Two-phase locking",n:"4.3",pyq:1},
+{t:"Wait-die and wound-wait deadlock prevention",g:1,pyq:1,det:"wait"},
+{t:"Isolation levels",n:"4.4",pyq:0},
+{t:"NoSQL vs SQL, NoSQL characteristics (scalability, replication, sharding, availability)",n:"4.5",pyq:5},
+{t:"MongoDB data model and queries (find, $lt, $or, $ne)",g:1,pyq:2,det:"mongo"},
+{t:"Neo4j: nodes, properties, relationships, MATCH / SET / REMOVE queries",n:"4.7",pyq:3,det:"neo",d:"Quick Cypher cheat sheet with the PYQ commands explained is inside."},
+{t:"DynamoDB (key-value) features with a simple query",g:1,n:"4.6 has no query example",pyq:1,det:"dynamo"},
+{t:"Parallel databases: shared-memory, shared-disk, shared-nothing",g:1,pyq:1,det:"par",low:1},
+{t:"Redis, vector databases, pgvector, Next.js with SQL",n:"4.6, 4.8-4.11",pyq:0,d:"Never in the PYQs but they are in your current syllabus. Do these last."}]}
+];
+var DET={
+wait:'<p>Both schemes use transaction timestamps (TS). A smaller TS means an older transaction. A restarted transaction keeps its old TS, so nothing starves.</p><p><b>Wait-die (non-preemptive):</b> Ti asks for an item held by Tj.<br>Ti older than Tj: Ti <b>waits</b>.<br>Ti younger than Tj: Ti <b>dies</b> (aborts, restarts later).</p><p><b>Wound-wait (preemptive):</b> Ti asks for an item held by Tj.<br>Ti older than Tj: Ti <b>wounds</b> Tj (Tj is aborted and rolled back).<br>Ti younger than Tj: Ti <b>waits</b>.</p><p>Memory trick: in wait-die the old one waits. In wound-wait the old one attacks.</p>',
+mongo:'<p><b>Data model:</b> a database holds <b>collections</b>, a collection holds <b>documents</b> (BSON/JSON field-value pairs). Schema is flexible: documents in one collection can have different fields. Documents can embed arrays and sub-documents. Each has a unique <code>_id</code>. A collection is like a table and a document is like a row.</p><pre><code>db.createCollection("Employee")\ndb.Employee.insertOne({name:"RAM", gender:"male", salary:80000})\n\n// salary less than 30000\ndb.Employee.find({salary:{$lt:30000}})\n\n// name is RAM or RAJ\ndb.Employee.find({$or:[{name:"RAM"},{name:"RAJ"}]})\n// same: db.Employee.find({name:{$in:["RAM","RAJ"]}})\n\n// gender male AND salary 80000 (comma means AND)\ndb.Employee.find({gender:"male", salary:80000})\n\n// cgpa not greater than 8\ndb.students.find({cgpa:{$lte:8}})\n\n// branch ECE or semester 7\ndb.students.find({$or:[{branch:"ECE"},{semester:7}]})\n\n// gender not Male and branch not CSE\ndb.students.find({gender:{$ne:"Male"}, branch:{$ne:"CSE"}})</code></pre><p>Operators: $lt $lte $gt $gte $eq $ne $in $and $or $not.</p>',
+python:'<pre><code>import mysql.connector\n\ncon = mysql.connector.connect(\n    host="localhost", user="root",\n    password="yourpass", database="company")\ncur = con.cursor()\n\nsql = "INSERT INTO Employee VALUES (%s,%s,%s,%s,%s,%s)"\nval = ("john","B","smith","234532344",56000,"research")\ncur.execute(sql, val)\ncon.commit()      # without this the insert is not saved\n\ncur.close()\ncon.close()</code></pre><p>Connect needs host, user, password, database. Use <code>%s</code> placeholders, not string concatenation.</p>',
+par:'<p><b>Parallel DB:</b> uses many CPUs and disks together to speed up queries and handle more load. Goals: <b>speedup</b> (same job, more hardware, less time) and <b>scaleup</b> (bigger job, more hardware, same time).</p><p><b>Architectures (pick any two, draw them):</b><br><b>Shared-memory:</b> all processors share one memory and all disks. Fast communication, poor scalability.<br><b>Shared-disk:</b> each processor has its own memory but all share the disks. Good fault tolerance, disk can be a bottleneck.<br><b>Shared-nothing:</b> each node has its own CPU, memory and disk, linked by a network. Scales best, costlier data movement.<br><b>Hierarchical:</b> mix of the above.</p>'};
+DET.sqldiff='<p><b>ALTER vs UPDATE</b><br>ALTER (DDL) changes the <i>structure</i> of a table. UPDATE (DML) changes the <i>data</i> in rows.</p><pre><code>ALTER TABLE emp ADD emailID VARCHAR(50) NOT NULL;\nUPDATE emp SET salary = salary + 1000 WHERE dno = 5;</code></pre><p><b>DELETE vs DROP</b> (and TRUNCATE)<br>DELETE (DML) removes rows, supports WHERE, can be rolled back, table stays. DROP (DDL) removes the whole table: structure and data. TRUNCATE removes all rows at once, no WHERE, table structure stays.</p><pre><code>DELETE FROM emp WHERE ssn = &#39;101&#39;;\nDROP TABLE emp;\nTRUNCATE TABLE emp;</code></pre><p><b>Inner join vs right outer join</b><br>INNER gives only rows that match in both tables. RIGHT OUTER gives all rows of the right table, plus matching left rows, with NULL where there is no match.</p><pre><code>SELECT * FROM emp e INNER JOIN dept d ON e.dno = d.dno;\nSELECT * FROM emp e RIGHT JOIN dept d ON e.dno = d.dno;</code></pre><p><b>Table vs view</b><br>A table stores data physically. A view is a virtual table defined by a SELECT. A normal view stores no data and always shows current base-table data.</p><pre><code>CREATE VIEW high_paid AS SELECT name, salary FROM emp WHERE salary &gt; 50000;</code></pre>';
+DET.minmax='<p>Written as <b>(min,max)</b> on the line joining an entity to a relationship. <b>min</b> = fewest relationship instances an entity must take part in (0 = partial participation, 1 or more = total). <b>max</b> = most it can take part in (1 or N).</p><p>Example from the conference question: a Paper is assigned 2 to 4 reviewers, so the Paper side of ASSIGNED_TO is (2,4). A Reviewer may review 0 or many papers, so (0,N). Each paper has exactly one contact author: (1,1).</p><p>Cardinality ratio (1:1, 1:N, M:N) is read from the max values. Total or partial is read from the min values.</p>';
+DET.dmodel='<p><b>Data model:</b> a collection of concepts used to describe the structure of a database: data, relationships, and constraints.</p><p><b>How to recognise the figure:</b><br><b>Hierarchical:</b> a tree. Each child has one parent, so only 1:N.<br><b>Network:</b> a graph. A record can have many parents, so M:N is possible, linked by pointers.<br><b>Relational:</b> tables with rows and columns, linked by keys.<br><b>ER model:</b> rectangles (entities), diamonds (relationships), ellipses (attributes).</p><p>For the 4-mark "important points": give its structure, how relationships are represented, one advantage and one limitation.</p>';
+DET.dynamo='<p><b>DynamoDB</b> is Amazon\u2019s fully managed key-value (and document) NoSQL database on AWS.</p><p><b>Features:</b> data is in tables of items (rows) with attributes. Only the primary key is fixed: a partition key, or a partition key plus a sort key. Schema is flexible for everything else. It scales horizontally by sharding on the partition key, replicates data across zones for availability, gives single-digit millisecond reads and writes, supports secondary indexes, and offers eventual or strong consistent reads.</p><pre><code>-- PartiQL\nSELECT * FROM Student WHERE srn = &#39;101&#39;;\n\n# boto3\ntable.get_item(Key={&quot;srn&quot;: &quot;101&quot;})\ntable.query(KeyConditionExpression=Key(&quot;cust&quot;).eq(&quot;C1&quot;))</code></pre><p>GetItem needs the full primary key. Query needs the partition key and can add a sort-key condition.</p>';
+DET.neo='<p><b>Node</b> = an entity, written <code>(n:Label)</code>. <b>Properties</b> = key-value pairs stored on a node or relationship. <b>Relationship</b> = a named, directed link between two nodes, written <code>(a)-[:TYPE]-&gt;(b)</code>, and it can have properties too.</p><pre><code>CREATE (b:Book {title:&quot;DBMS&quot;, price:500})\nCREATE (a:Author {name:&quot;Navathe&quot;})\nMATCH (a:Author),(b:Book) WHERE a.name=&quot;Navathe&quot; AND b.title=&quot;DBMS&quot;\n  CREATE (a)-[:WROTE]-&gt;(b)\nMATCH (n:Book) RETURN n\nMATCH (n) WHERE id(n)=1 DETACH DELETE n</code></pre><p><b>The 4 PYQ commands, explained:</b><br>1. Finds the Book with that title, sets its author, price and stock properties, returns it.<br>2. Finds the Book titled "the lives of others" and renames it to "The lives".<br>3. Returns Book nodes priced under 1000 whose author is Neel or Navathe.<br>4. Finds the node with internal id 1 and removes its price property.</p>';
+var KEY="dbms-esa-tracker-v1",S={done:{},custom:{},f:{}};
+try{var r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function all(){var a=[];DATA.forEach(function(u){u.items.forEach(function(it,i){a.push(u.id+":"+i)});(S.custom[u.id]||[]).forEach(function(c){a.push(c.id)})});return a}
+function render(){
+var h="";
+DATA.forEach(function(u){
+ var items=u.items.map(function(it,i){return Object.assign({id:u.id+":"+i},it)}).concat((S.custom[u.id]||[]).map(function(c){return {id:c.id,t:c.t,mine:1}}));
+ var dn=items.filter(function(i){return S.done[i.id]}).length;
+ h+='<section data-u="'+u.id+'"><h2>'+esc(u.title)+'</h2><p class="meta">'+esc(u.meta)+' · '+dn+'/'+items.length+' done</p><div class="mini"><i style="width:'+(items.length?dn/items.length*100:0)+'%"></i></div>';
+ var itemHTML=function(it){
+  var hide=(S.f.hot&&!(it.pyq>0))||(S.f.gap&&!it.g)||(S.f.todo&&S.done[it.id]);
+  h+='<div class="item'+(S.done[it.id]?' done':'')+(hide?' hide':'')+'"><div class="row"><input type="checkbox" id="c-'+it.id+'" data-id="'+it.id+'"'+(S.done[it.id]?' checked':'')+'><label for="c-'+it.id+'"><div class="t">'+esc(it.t)+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'<div class="tags">'+
+  (it.g?'<span class="tag gap">gap: not in your notes</span>':'')+(it.mine?'<span class="tag mine">added by you</span>':'')+(it.n?'<span class="tag">'+esc(it.n)+'</span>':'')+
+  (it.pyq>=4?'<span class="tag hot">asked in '+it.pyq+' of 8 papers</span>':it.pyq>0?'<span class="tag">asked in '+it.pyq+' of 8</span>':(it.pyq===0?'<span class="tag">not in PYQs</span>':''))+(it.low?'<span class="tag">low priority</span>':'')+
+  '</div></label>'+(it.mine?'<button class="x" data-del="'+it.id+'" aria-label="Delete">&times;</button>':'')+'</div>'+
+  (it.det?'<details><summary>Open quick notes</summary><div class="body">'+DET[it.det]+'</div></details>':'')+'</div>';
+ };
+ if(u.chunks){var used={};u.chunks.forEach(function(c){var ck=u.id+c.k;h+='<div class="chunk"><div class="ch"><h3>'+esc(c.title)+'</h3><div class="vids">'+c.vids.map(function(v){return '<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(v[1])+'" target="_blank" rel="noopener">&#9654; '+esc(v[0])+'</a>'}).join('')+'</div></div><details class="cn" data-ck="'+ck+'"'+(S.open&&S.open[ck]?' open':'')+'><summary>Read this first</summary><div class="body">'+c.note+'</div></details>';c.idx.forEach(function(i){used[i]=1;itemHTML(items[i])});h+='</div>'});items.forEach(function(it,i){if(!used[i])itemHTML(it)})}else items.forEach(itemHTML);
+ h+='<div class="add"><input placeholder="Add a missing topic to '+esc(u.title.split(":")[0])+'" data-in="'+u.id+'"><button data-add="'+u.id+'">Add</button></div></section>';
+});
+document.getElementById("app").innerHTML=h;
+var a=all(),d=a.filter(function(i){return S.done[i]}).length,p=a.length?Math.round(d/a.length*100):0;
+document.getElementById("pct").textContent=p+"%";document.getElementById("bar").style.width=p+"%";
+document.getElementById("count").textContent=d+" of "+a.length+" topics done";
+["hot","gap","todo"].forEach(function(k){document.getElementById("f"+k[0].toUpperCase()+k.slice(1)).setAttribute("aria-pressed",!!S.f[k])});
+}
+var app=document.getElementById("app");
+app.addEventListener("toggle",function(e){var k=e.target.dataset&&e.target.dataset.ck;if(k){S.open=S.open||{};S.open[k]=e.target.open;save()}},true);
+app.addEventListener("change",function(e){var id=e.target.dataset.id;if(!id)return;if(e.target.checked)S.done[id]=1;else delete S.done[id];save();var o=document.querySelectorAll(".item details[open]");var op=[].map.call(o,function(x){return x.parentNode.querySelector("input").id});render();op.forEach(function(i){var el=document.getElementById(i);if(el)el.closest(".item").querySelector("details").open=true})});
+function addItem(u){var inp=app.querySelector('[data-in="'+u+'"]'),v=inp.value.trim();if(!v)return;(S.custom[u]=S.custom[u]||[]).push({id:"x"+Date.now(),t:v});save();render()}
+app.addEventListener("click",function(e){var t=e.target;if(t.dataset.add)addItem(t.dataset.add);if(t.dataset.del){var id=t.dataset.del;Object.keys(S.custom).forEach(function(u){S.custom[u]=S.custom[u].filter(function(c){return c.id!==id})});delete S.done[id];save();render()}});
+app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.dataset.in)addItem(e.target.dataset.in)});
+[["fHot","hot"],["fGap","gap"],["fTodo","todo"]].forEach(function(p){document.getElementById(p[0]).onclick=function(){S.f[p[1]]=!S.f[p[1]];save();render()}});
+document.getElementById("reset").onclick=function(){if(confirm("Untick everything? Your added topics stay.")){S.done={};save();render()}};
+render();
+</script>
+</body>
+</html>
