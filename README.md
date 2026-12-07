@@ -12,3 +12,5 @@
 
 
 ### Feel free to contribute
+
+## use -https://chromewebstore.google.com/detail/true-dark-mode-for-pdf-vi/koglagiofahlgnfmpnolhopklfcakeih extention to read pdf in dark mode
