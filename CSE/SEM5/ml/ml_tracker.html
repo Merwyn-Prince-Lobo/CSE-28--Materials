@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Exam Tracker</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e4e7ec;--ac:#6d5efc;--ok:#12b76a;--wa:#f79009;--ga:#f04438}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#181b24;--tx:#e8eaf0;--mu:#98a2b3;--bd:#2a2f3c;--ac:#8b80ff}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:16px;max-width:980px;margin:auto}
+h1{margin:4px 0}.sub{color:var(--mu);margin-bottom:14px}
+.bar{height:12px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .4s}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;flex:1;min-width:120px}.stat b{font-size:20px;display:block}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:5px 11px;border-radius:20px;cursor:pointer;font-size:13px}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input[type=search]{flex:1;min-width:160px;padding:7px 11px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.grp{margin:20px 0 6px;font-weight:700;font-size:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ok);border-radius:12px;padding:11px 13px;margin:8px 0;display:flex;gap:11px}
+.card.thin{border-left-color:var(--wa)}.card.gap{border-left-color:var(--ga)}.card.done{opacity:.55}
+.card input{width:20px;height:20px;margin-top:3px;accent-color:var(--ac);flex:none}
+.t{font-weight:650}.d{color:var(--mu);font-size:14px;margin:3px 0}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12px}
+.tag{padding:2px 8px;border-radius:10px;background:var(--bd)}.tag.g{background:var(--ga);color:#fff}.tag.w{background:var(--wa);color:#fff}.tag.o{background:var(--ok);color:#fff}
+.yt{background:#ff0033;color:#fff;text-decoration:none;padding:2px 9px;border-radius:10px;font-weight:600}
+.fr{display:inline-block;width:60px;height:6px;background:var(--bd);border-radius:4px;vertical-align:middle}.fr i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.leg{font-size:13px;color:var(--mu)}button.rs{margin-top:22px;background:none;border:1px solid var(--bd);color:var(--mu);padding:6px 12px;border-radius:8px;cursor:pointer}
+</style></head><body>
+<h1>🧠 ML ESA Tracker</h1>
+<div class="sub">Built from your 3 files · PYQ freq = how many of the 13 papers touched the topic (my count, approx)</div>
+<div class="bar"><i id="pb"></i></div>
+<div class="stats" id="st"></div>
+<div class="ctl" id="f1"></div>
+<div class="ctl"><input type="search" id="q" placeholder="search topics…"><span class="leg">🟢 in notes · 🟠 thin in notes · 🔴 NOT in md notes</span></div>
+<div id="list"></div>
+<button class="rs" onclick="if(confirm('Reset all ticks?')){S={};save();draw()}">reset progress</button>
+<script>
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+// [id,unit,title,status(ok/thin/gap),freq,desc,ytQuery|'',tags]
+const T=[
+["c1","U1","Concept learning: Find-S, Version Space, Candidate Elimination","thin",5,"Find-S (start most specific, generalise on positives only, ignores negatives = limitation). VS = all consistent hypotheses (S & G boundary). Counting Qs: d binary features → 2^d instances, 2^(2^d) concepts; conjunctive hypothesis space = ∏(vals+1)+1. ⚠ Find-S + counting not in your md.","Find-S algorithm candidate elimination version space","numeric"],
+["c2","U1","Performance metrics: confusion matrix, P/R/F1, specificity, ROC-AUC","ok",8,"Free marks. Acc=(TP+TN)/N, P=TP/(TP+FP), R=TP/(TP+FN), Spec=TN/(TN+FP), F1=2PR/(P+R)=2TP/(2TP+FP+FN). ROC = TPR vs FPR; AUC 0.5=random, 0.9=great.","","numeric"],
+["c3","U1","Bias–variance, overfitting, cross-validation","ok",5,"Define + trade-off diagram + how to fix (pruning, more data, regularisation). 3-mark theory staple.","",""],
+["c4","U1","Decision trees: ID3, entropy, info gain, pruning, continuous & missing values","ok",12,"THE most repeated numeric. H=-Σp log2 p, IG=H(S)-Σ(|Sv|/|S|)H(Sv). Pick max IG as root. Know inductive bias (short trees) + early stop vs post-prune.","ID3 decision tree entropy information gain solved example","numeric"],
+["c5","U1","Logistic regression: sigmoid, log-loss, gradient derivation","thin",6,"Hypothesis σ(wᵀx), threshold 0.5. Cost: -[y log ŷ+(1-y)log(1-ŷ)] (combined form works since one term vanishes). Derive ∂J/∂w=(ŷ-y)x. Log-loss numeric on 4 points appeared.","Logistic regression cost function derivation gradient descent","numeric"],
+["c6","U1","KNN: numeric, decision boundary, k effects, lazy learner, issues","ok",10,"Distances → pick k nearest → vote. Small k = noisy/overfit (high variance), large k = smooth/underfit. Lazy = no training, all work at query time. Issues: slow, scaling, curse of dim.","","numeric"],
+["c7","U2","Perceptron: update rule, XOR limitation","ok",2,"w←w+η(y-ŷ)x. One epoch numeric appeared. Single layer can't do XOR (not linearly separable).","",""],
+["c8","U2","Backprop: forward/backward numeric + derive output & hidden rules","thin",7,"Output δ=(t-o)o(1-o); hidden δ=o(1-o)Σwδ; Δw=ηδ·input. Notes have steps, but PYQs want full DERIVATION via chain rule. Practice the 2-3-1 sigmoid numeric to 4 decimals.","Backpropagation calculus chain rule 3Blue1Brown","numeric"],
+["c9","U2","Activation functions + derivatives, saturation","thin",7,"Step/sigmoid/tanh/ReLU: formula, range, graph, limitation. Prove σ'=σ(1-σ). tanh'=1-tanh². Saturated unit → gradient≈0. tanh is zero-centred so easier optimisation (still saturates).","",""],
+["c10","U2","Optimizers: GD, SGD, Momentum, Adagrad, RMSprop, Adam","ok",5,"Adagrad: lr shrinks forever (Adam fixes with decaying avg). RMSprop = decayed squared-gradient avg. Momentum v←βv+∇ smooths oscillation.","",""],
+["c11","U2","SVM hard margin: margin derivation, find w & b from points","ok",13,"In EVERY paper. Margin=2/‖w‖, min ½‖w‖² s.t. yᵢ(w·xᵢ+b)≥1. Numeric: find support vectors → solve α → w=Σαᵢyᵢxᵢ, b from SV.","SVM support vector machine math margin derivation","numeric"],
+["c12","U2","SVM dual, KKT, soft margin, hinge loss, box constraint","thin",6,"Dual: max Σα-½ΣΣαᵢαⱼyᵢyⱼxᵢ·xⱼ, α≥0, Σαy=0. KKT: αᵢ[yᵢ(w·xᵢ+b)-1]=0 (complementary slackness). Soft: +CΣξ, box 0≤α≤C. Hinge=max(0,1-yf(x)). ⚠ KKT/hinge/box not in your md.","SVM Lagrangian dual KKT conditions explained","numeric"],
+["c13","U2","Kernels (linear, polynomial, RBF)","ok",2,"Kernel trick = replace xᵢ·xⱼ with K(xᵢ,xⱼ). Write the formulas.","",""],
+["e1","U3","Ensembles, bagging, boosting (AdaBoost), bagging vs boosting","ok",10,"Bagging=parallel, reduces variance; boosting=sequential, reduces bias. In-bag ≈63.2%, never picked (1-1/n)ⁿ≈36.8%. Ensemble majority-vote accuracy numeric (binomial).","","numeric"],
+["e2","U3","Gradient boosting (numeric + learning rate)","ok",6,"Init F0=mean(y); residual r=y-F; fit tree to r; F←F+η·leaf avg. Dec 2025 had a full stump numeric.","Gradient Boost regression main ideas StatQuest","numeric"],
+["e3","U3","Random forest: OOB, missing-data proximity","ok",4,"Proximity-weighted average to fill missing value. RF vs bagging = + random feature subset.","",""],
+["e4","U3","Bayes theorem numerics (cancer test, smoker-cough)","ok",4,"P(A|B)=P(B|A)P(A)/P(B), expand denominator by total probability. Easy marks.","","numeric"],
+["e5","U3","MLE vs MAP, ML ⇒ least squares proof, Gaussian MLE","ok",4,"Gaussian MLE of μ = sample mean (so [2,4,6,8,10] → 6). Proof: maximise Σ-(d-h)²/2σ² = minimise squared error.","",""],
+["e6","U3","Bayes optimal classifier & Gibbs","ok",4,"Weighted vote of ALL hypotheses by posterior; optimal under 0-1 loss. Numeric: Σ P(h|D)·P(c|h) per class.","","numeric"],
+["e7","U3","Naive Bayes: numeric, smoothing, text, derivation","ok",10,"Repeated like crazy. Laplace: (count+1)/(N+|V|). Compare products only, skip denominator. Also be able to write sklearn fit/predict.","Naive Bayes classifier text classification solved example","numeric"],
+["e8","U3","EM & GMM: E/M steps, mixture likelihood numeric","ok",9,"E: responsibilities γ. M: update μ, σ², π. Mixture likelihood = Σπₖ N(x|μₖ,σₖ²) (x=2 example appeared twice!). GMM = soft K-means, elliptical clusters.","Gaussian mixture models EM algorithm explained","numeric"],
+["e9","U3","HMM: forward, backward, Viterbi, Baum-Welch","ok",10,"Forward α sums, Viterbi max + backpointers. Practise a 2-state 3-obs table by hand until it's muscle memory.","Hidden Markov model Viterbi algorithm solved example","numeric"],
+["k1","U4","Hierarchical clustering (single linkage numeric)","ok",4,"Distance matrix → merge min → update with min rule. Show each iteration.","","numeric"],
+["k2","U4","K-means, bisecting K-means, K-means as EM","ok",8,"Assign → recompute means; stop when centroids stable / max iter / tiny SSE change. Bisecting = split worst cluster repeatedly.","","numeric"],
+["k3","U4","Reinforcement learning: MDP, Bellman, Q-learning","ok",1,"Rarely asked in PYQs but it's in your syllabus: agent/env/state/action/reward/policy, Q←Q+α(r+γmaxQ'-Q).","Q-learning explained reinforcement learning",""],
+["k4","U4","CNN: conv params, output size, padding, pooling","ok",10,"Params=(k·k·Cin+1)·F. Out=⌊(n+2p-k)/s⌋+1. Pooling has 0 params. Spam this numeric.","Convolutional neural network explained parameters output size","numeric"],
+["k5","U4","Hyperparameter tuning (grid / random / Bayesian)","ok",0,"Zero in old PYQs (new syllabus) so lean on the mock exam in your notes.","",""],
+["k6","U4","MLOps: lifecycle, drift, CI/CD/CT, serving","ok",0,"Same: new topic, no PYQs. Theory 4-markers.","",""],
+["x1","GAP","RNN + vanishing/exploding gradients","gap",9,"Hₜ=tanh(W·Hₜ₋₁+U·xₜ). Backprop through time multiplies W repeatedly: 0.5⁹≈0.002 (vanish), 2⁹=512 (explode). Weight-count numeric (n·n/2 + n/2·2…). Compare RNN vs CNN.","RNN vanishing gradient explained","numeric"],
+["x2","GAP","LSTM & GRU gates","gap",9,"LSTM: forget, input, output gates + cell state (additive path fights vanishing). GRU: update + reset gates, no separate cell → fewer params.","LSTM explained StatQuest",""],
+["x3","GAP","GANs","gap",3,"Generator fakes, discriminator judges; minimax game. D loss=-[log D(xr)+log(1-D(xg))]. Failure mode: mode collapse.","Generative adversarial networks explained",""],
+["x4","GAP","Transformers & attention","gap",8,"Q,K,V; Attention=softmax(QKᵀ/√d)V. Multi-head = several attention subspaces in parallel. Positional embeddings because no recurrence → no order info. Beats RNN: parallel + long range.","Attention is all you need transformer explained",""],
+["x5","GAP","LLMs: pretraining vs fine-tuning, open vs closed","gap",4,"Pretrain = self-supervised on huge text; fine-tune = small labelled task data. Open: weights available/transparent; closed: API only. 3 usage ways: prompting, fine-tuning, RAG/tools (verify w/ your slides).","",""],
+["x6","GAP","PCA & SVD","gap",7,"PCA steps: standardise → covariance → eigen decomp → sort by eigenvalue → project top-k. Largest eigenvalue = max-variance direction. SVD: X=UΣVᵀ, PCA via SVD avoids forming covariance.","PCA step by step StatQuest",""],
+["x7","GAP","Genetic algorithms","gap",6,"Init population → fitness → selection (roulette/tournament) → crossover → mutation → survivor selection. Numeric: compute fitness, 1-pt/2-pt/uniform crossover.","Genetic algorithm explained step by step","numeric"],
+["x8","GAP","Particle swarm optimization","gap",2,"Particles update velocity with pbest + gbest: v←wv+c1r1(pbest-x)+c2r2(gbest-x). GA = biology/evolution, PSO = bird flocking.","",""],
+["x9","GAP","sklearn code snippets","gap",2,"DecisionTreeClassifier().fit(Xtr,ytr), .predict(Xte), accuracy_score, classification_report; MultinomialNB same pattern; Conv2D(filters, kernel_size, strides, padding).","",""]
+];
+const U={U1:"Unit 1 · Intro, DT, KNN",U2:"Unit 2 · ANN & SVM",U3:"Unit 3 · Ensembles, Bayes, HMM",U4:"Unit 4 · Clustering, RL, CNN, MLOps",GAP:"🚨 In PYQs but NOT in your md notes"};
+let S={},F={u:"ALL",s:"ALL"},Q="";
+try{S=JSON.parse(localStorage.getItem("mltrk")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("mltrk",JSON.stringify(S))}catch(e){}}
+function chips(){const a=[["u","ALL","All"],["u","U1","U1"],["u","U2","U2"],["u","U3","U3"],["u","U4","U4"],["u","GAP","🚨 Gaps"],["s","TODO","Unchecked"],["s","HOT","🔥 freq ≥ 8"]];
+ f1.innerHTML=a.map(([k,v,l])=>`<span class="chip ${(k=="u"?F.u==v:F.s==v)?"on":""}" onclick="pick('${k}','${v}')">${l}</span>`).join("")}
+function pick(k,v){if(k=="u")F.u=v;else F.s=F.s==v?"ALL":v;chips();draw()}
+q.oninput=e=>{Q=e.target.value.toLowerCase();draw()};
+function draw(){
+ const done=T.filter(t=>S[t[0]]).length;pb.style.width=(100*done/T.length)+"%";
+ const gaps=T.filter(t=>t[3]=="gap"),gd=gaps.filter(t=>S[t[0]]).length;
+ st.innerHTML=`<div class="stat"><b>${done}/${T.length}</b>topics done</div><div class="stat"><b>${Math.round(100*done/T.length)}%</b>overall</div><div class="stat"><b>${gd}/${gaps.length}</b>gap topics</div><div class="stat"><b>${T.filter(t=>t[4]>=8&&!S[t[0]]).length}</b>🔥 hot topics left</div>`;
+ let h="",last="";
+ T.filter(t=>(F.u=="ALL"||t[1]==F.u)&&(F.s!="TODO"||!S[t[0]])&&(F.s!="HOT"||t[4]>=8)&&(t[2]+t[5]).toLowerCase().includes(Q)).forEach(t=>{
+  if(t[1]!=last){last=t[1];h+=`<div class="grp">${U[t[1]]}</div>`}
+  const c=t[3]=="ok"?"":t[3],lab={ok:["o","in notes"],thin:["w","thin in notes"],gap:["g","not in notes"]}[t[3]];
+  h+=`<div class="card ${c} ${S[t[0]]?"done":""}"><input type="checkbox" ${S[t[0]]?"checked":""} onchange="S['${t[0]}']=this.checked;save();draw()"><div><div class="t">${t[2]}</div><div class="d">${t[5]}</div><div class="meta"><span class="tag ${lab[0]}">${lab[1]}</span><span title="papers out of 13">🔥 ${t[4]}/13 <span class="fr"><i style="width:${t[4]/13*100}%"></i></span></span>${t[7]?`<span class="tag">✍️ ${t[7]}</span>`:""}${t[6]?`<a class="yt" target="_blank" rel="noopener" href="${yt(t[6])}">▶ YouTube</a>`:""}</div></div></div>`});
+ list.innerHTML=h||"<p class='sub'>nothing here 👀</p>"}
+chips();draw();
+</script></body></html>
