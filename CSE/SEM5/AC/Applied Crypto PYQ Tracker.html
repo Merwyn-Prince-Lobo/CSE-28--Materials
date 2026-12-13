@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Applied Crypto PYQ Tracker</title>
+<meta name="claude:search" content="Study tracker for the PES University Applied Cryptography exam. Lists every topic asked in past papers (2020 to 2024) with a checkbox, how many papers asked it, a short concept note, a flag where the notes are thin, and a YouTube search link. Also called PYQ checklist or revision tracker.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#16222e;--mute:#5b6b7a;--line:#d5dde4;--acc:#0b7a75;--gap:#b45309;--gapbg:#fef3c7;--thin:#1d4ed8;--thinbg:#dbeafe;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161d;--card:#16212b;--ink:#e6edf3;--mute:#93a4b4;--line:#27343f;--acc:#3dd6c8;--gap:#fbbf24;--gapbg:#3a2c08;--thin:#93c5fd;--thinbg:#14284a}}
+:root[data-theme="dark"]{--bg:#0e161d;--card:#16212b;--ink:#e6edf3;--mute:#93a4b4;--line:#27343f;--acc:#3dd6c8;--gap:#fbbf24;--gapbg:#3a2c08;--thin:#93c5fd;--thinbg:#14284a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.5rem;margin:6px 0 2px}.sub{color:var(--mute);margin:0 0 12px;font-size:.9rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.pt{font-size:.85rem;color:var(--mute);margin:4px 0 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+.ctl button,.ctl input{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px}
+.ctl input{flex:1;min-width:120px;border-radius:8px}.ctl button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;margin:10px 0}
+.note b{color:var(--gap)}
+h2{font-size:1.05rem;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc)}
+.t{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0}
+.t.done{opacity:.6}
+.t summary{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;list-style:none}
+.t summary::-webkit-details-marker{display:none}
+.t input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.tt{font-weight:600}.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.c{font-size:.74rem;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}
+.c.hot{border-color:var(--acc);color:var(--acc);font-weight:600}.c.gap{background:var(--gapbg);color:var(--gap);border-color:var(--gap)}.c.thin{background:var(--thinbg);color:var(--thin);border-color:var(--thin)}
+.b{padding:0 12px 12px 42px;font-size:.92rem}.b a{display:inline-block;margin-top:8px;color:var(--acc);font-weight:600}
+.b code{background:var(--bg);padding:0 4px;border-radius:4px}
+.reset{margin-top:20px;font:inherit;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:5px 10px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>🔐 Applied Crypto PYQ Tracker</h1>
+<p class="sub">7 papers (Jul 2023 → Dec 2024 + 2020/21 tests). Tap a topic to open the quick concept. Tick when done.</p>
+<div class="bar">
+<div class="prog"><i id="pb"></i></div><div class="pt" id="pt"></div>
+<div class="ctl" id="ctl"></div>
+</div>
+<div class="note"><b>Notes check:</b> your two md files cover ~85% of PYQ topics. <b>Missing:</b> Kerberos, E-cash, Steganography/Watermarking, crypto laws (India). <b>Thin:</b> key life cycle, HTTPS, AES key expansion, MD5, Bayes P(K|E), Hill/Playfair worked examples in Unit 3-4 file. Those have a flag below with the concept written here. The logistic regression / time series page is from the ML course, so ignored.</div>
+<div id="list"></div>
+<button class="reset" id="rs">Reset ticks</button>
+</main>
+<script>
+// [unit, title, papers asked, cov(0 ok,1 thin,2 missing), concept html, youtube search]
+var P={D24:"Dec24",D23a:"Dec23 s1",D23b:"Dec23 s2",D23c:"Dec23 UE20",J23:"Jul23",O20:"Oct20 test",D21:"Dec21"};
+var D=[
+["Unit 1 · Foundations & classical",
+["Crypto basics, laws, India legality","D23b D23c J23",2,"Cryptography = secret writing, cryptanalysis = breaking it, cryptology = both. CIA triad. In India crypto use is legal (IT Act 2000); there is no ban, but govt can demand decryption (s.69) and key-length/export limits exist. Use cases: HTTPS, UPI, WhatsApp E2E.","cryptography basics cryptanalysis cryptology"],
+["Steganography & watermarking","D23c J23",2,"Stego hides <b>that</b> a message exists (e.g. LSB of image pixels). Crypto hides <b>what</b> it says. Watermark = ownership mark embedded in media (robust, visible or invisible), for copyright, not secrecy.","steganography vs cryptography watermarking"],
+["Euclid, extended Euclid, mod inverse","D23a D24",0,"gcd(a,b)=gcd(b, a mod b). Extended gives x,y with ax+by=gcd, so inverse of a mod n exists iff gcd=1. gcd(401,700)=1. 102 mod 411: gcd 3 so <b>no inverse</b>; 77 mod 411: gcd 1 so it exists.","extended euclidean algorithm modular inverse"],
+["Caesar cipher","D23b J23",0,"C=(P+k) mod 26, P=(C−k) mod 26. MDYDWSRLQW with k=3 gives JAVATPOINT. 'begin the attack now' gives EHJLQ WKH DWWDFN QRZ.","caesar cipher encryption decryption"],
+["Rail fence, columnar, block transposition","D24 D23b O20",0,"Rail fence k=2: write zigzag, read rows. 'secretmessage' gives SCEMSAE ERTESG. Columnar: write by rows under key, read columns in alphabetical key order (double = do it twice). Block transposition: fixed permutation of positions per block.","rail fence cipher columnar transposition"],
+["Playfair cipher","D24 D23a D23b D21",0,"5x5 grid from key (drop repeats, I=J). Split pairs, put X between doubles, pad odd end. Same row: take right. Same column: take down. Rectangle: swap columns. Decrypt = left/up. State your assumptions in the answer.","playfair cipher example"],
+["Hill cipher","D24 D23a",0,"C=K·P mod 26, P=K⁻¹·C. K⁻¹ = det⁻¹ · adj(K) mod 26, needs gcd(det,26)=1. Dec23: K=[[3,3],[2,5]], det=9, 9⁻¹=3, K⁻¹=[[15,17],[20,9]], [D P] gives <b>ON</b>. Dec24 says encoding starts from 1 (A=1), so Z=26≡0.","hill cipher encryption decryption matrix"],
+["Shannon, perfect secrecy, OTP","D23a D23c D21 O20",0,"Perfect secrecy: P(M|C)=P(M). Shannon: needs |K|≥|M|; with |K|=|M|=|C| it holds iff keys are uniform and each (m,c) has exactly one key. OTP: C=M⊕K, key random, as long as message, <b>used once</b>. Mod-5 shift on 0-4 with keys 0-5 is NOT perfect (|K|>|M| but skewed).","perfect secrecy one time pad shannon"],
+["Bayes on keys, shift-cipher probability","D24 D21",1,"P(K|E)=P(E|K)P(K)/ΣP(E|Ki)P(Ki). Dec24: denominator=0.25, so posteriors = 0.6, 0.1, 0.2, 0.1, <b>prioritise K1</b>. Shift cipher with uniform key: Pr[C=b]=Σ Pr[M=m]·1/26 = 1/26.","conditional probability bayes theorem cryptography key"],
+["Cryptanalytic attacks","D21 J23",0,"Ciphertext-only, known-plaintext, chosen-plaintext, chosen-ciphertext (weak to strong attacker). Plus brute force and frequency analysis. Passive = eavesdrop, active = modify.","cryptanalysis attack types ciphertext only known plaintext chosen"],
+["Confusion, diffusion, avalanche","J23 D21",0,"Confusion: key-to-ciphertext relation is complex (S-boxes). Diffusion: one plaintext bit spreads to many ciphertext bits (permutation, MixColumns). Avalanche: flip 1 input bit and ~half the output bits flip.","confusion and diffusion avalanche effect"]],
+["Unit 2 · Symmetric",
+["Feistel network","D24 D23a D23b D23c D21",0,"L(i)=R(i−1), R(i)=L(i−1)⊕F(R(i−1),K(i)). Params: block size, key size, rounds, subkey schedule, round function F. Decryption is the same circuit with subkeys reversed (swap halves at the end), so F need not be invertible.","feistel cipher structure decryption same as encryption"],
+["DES + key schedule + S-box lookup","D24 D23a J23 O20",0,"64-bit block, 56-bit key, 16 rounds. IP, then per round: expand R 32→48, XOR subkey, 8 S-boxes 6→4, P-box, then FP. Key schedule: PC-1 (56), split C/D, rotate 1 or 2, PC-2 (48). S-box: row=outer bits, col=middle 4. S1(111110): row 2 col 15 = <b>0</b>. S1(100111): row 3 col 3 = <b>2</b>.","DES algorithm explained key schedule s-box"],
+["Triple DES","O20",0,"C=E(K3, D(K2, E(K1,P))). 112-bit effective strength (meet-in-the-middle). K1=K2=K3 gives plain DES (backward compatible). Slow, deprecated.","triple DES 3DES"],
+["AES (rounds, inverse, state)","D24 D23a D23b D23c O20 D21",0,"128-bit block; 128/192/256-bit key gives 10/12/14 rounds. Round: SubBytes (S-box, confusion), ShiftRows (row i left by i), MixColumns (GF(2⁸) matrix, diffusion, skipped in last round), AddRoundKey. SubBytes lookup: high nibble=row, low nibble=col. Inverse runs the inverse ops in reverse order.","AES encryption step by step subbytes shiftrows mixcolumns"],
+["AES key expansion","D23b O20",1,"16-byte key = words w0..w3, expands to 44 words. For i not multiple of 4: w[i]=w[i−4]⊕w[i−1]. For i multiple of 4: w[i]=w[i−4]⊕SubWord(RotWord(w[i−1]))⊕Rcon. Rcon = 01,02,04,08,10,20,40,80,1B,36.","AES key expansion key schedule"],
+["Modes of operation","D24 D23b D23c J23 D21",0,"ECB: independent blocks, leaks patterns. CBC: C=E(P⊕Cprev), needs IV. CFB: C=P⊕E(Cprev), self-syncing (that Dec23 figure is <b>CFB</b>). OFB: keystream from encrypting IV repeatedly. CTR: E(nonce‖counter)⊕P, parallel. CFB/OFB/CTR turn a block cipher into a stream cipher.","block cipher modes of operation ECB CBC CFB OFB CTR"],
+["Stream vs block cipher","D23b D23c",0,"Stream: encrypts bit/byte with a keystream (RC4, ChaCha20, A5/1), fast, never reuse keystream. Block: fixed-size blocks (DES, AES), needs a mode and padding.","stream cipher vs block cipher"],
+["PRNG, TRNG, PRP","D23b J23 D21 O20",0,"PRNG: deterministic from a seed, looks random. TRNG: physical entropy. Needs uniformity, independence, unpredictability. PRP = keyed permutation indistinguishable from a random one (block ciphers).","pseudorandom number generator PRNG TRNG pseudo random permutation"]],
+["Unit 3 · Public key & hashes",
+["Public-key primitives, hybrid crypto","J23 D23a",0,"Key pair gives encryption, signatures, key exchange. Relies on trapdoor one-way functions. Symmetric needs n(n−1)/2 keys, asymmetric only n pairs, but is slower, so use hybrid: asymmetric to share a key, symmetric for data.","public key cryptography explained trapdoor function"],
+["CRT, modular exponentiation","D23a",0,"Square-and-multiply for a^b mod n. CRT: x≡3 (5), x≡5 (7) gives <b>x=33 mod 35</b>. Euler φ(pq)=(p−1)(q−1), Fermat a^(p−1)≡1.","chinese remainder theorem example"],
+["RSA","D24 D23a D23b D23c J23 D21",0,"n=pq, φ=(p−1)(q−1), pick e coprime to φ, d=e⁻¹ mod φ. C=M^e mod n, M=C^d mod n. n=143: φ=120, smallest e=<b>7</b>, d=<b>103</b>. p=7,q=11,e=13: d=<b>37</b>.","RSA algorithm example solved"],
+["Diffie-Hellman + MITM","D24 D23a D23b J23",0,"Public q, α. A=α^a, B=α^b, K=α^(ab). q=17, α=5, a=4, b=6 gives K=<b>16</b>. MITM: Mallory does two separate exchanges with Alice and Bob. Fix: authenticate with signatures/certificates (STS, authenticated DH).","diffie hellman key exchange man in the middle attack"],
+["ElGamal","D24 D23a D23c D21",0,"Keygen: prime p, generator g, private a, public B=g^a mod p. Encrypt: random k, c1=g^k, c2=m·B^k mod p. Decrypt: m=c2·(c1^a)⁻¹. Dec24 (p=5,g=2,B=4,k=2,m=4): c1=4, c2=4, send <b>(4,4)</b>.","elgamal encryption example"],
+["Elliptic curve crypto, ECDSS","J23 D21",0,"y²=x³+ax+b mod p. Point add/double, scalar mult Q=dP (double-and-add). Hardness = ECDLP. 256-bit ECC is about 3072-bit RSA. ECDSA signs hash with private d, verifies with Q.","elliptic curve cryptography ECDSA"],
+["Digital signatures","J23 D21",0,"Alice: h=H(M), Sig=S(priv,h), sends M,Sig. Bob: recompute H(M), V(pub,Sig), compare. Gives integrity, authentication, non-repudiation.","digital signature explained"],
+["MAC, HMAC, CBC-MAC","J23 D21",0,"MAC = tag from shared key (integrity+authenticity, no non-repudiation). CBC-MAC: CBC with IV=0, last block is the tag (fixed-length messages only). HMAC=H((K⊕opad)‖H((K⊕ipad)‖m)).","HMAC CBC-MAC message authentication code"],
+["Hash properties, birthday, ROM","D24 D23b D23c J23 D21",0,"Preimage, second-preimage, collision resistance. Birthday: collision in about 2^(n/2). 5 people all different: 365·364·363·362·361/365⁵ ≈ <b>0.973</b>. 23 people: ≈50.7% some pair shares. One specific student matching someone: 1−(364/365)²² ≈ 5.9%. Pigeonhole: collisions must exist.","birthday attack hash collision probability"],
+["SHA-1","D24 D23a D23b D23c D21",0,"160-bit digest, 512-bit blocks. Pad: 1, zeros to 448 mod 512, 64-bit length. Init h0..h4. Expand 16 to 80 words: W[t]=ROTL1(W[t−3]⊕W[t−8]⊕W[t−14]⊕W[t−16]). 80 steps in 4 stages of 20 (different f and K). Add result to chaining value.","SHA-1 algorithm explained"],
+["MD5","D23b D23c J23",1,"128-bit digest, 512-bit blocks, 64 steps (4 rounds x 16), little-endian. Padding same rule. 20 chars = 160 bits: pad to 448, so <b>288 padding bits</b> (+64 length bits).","MD5 algorithm explained"]],
+["Unit 4 · Applied (incl. gaps)",
+["Key management, KDC, key life cycle","D24 D23a J23",1,"KDC = trusted third party sharing a key with each user, hands out session keys (n keys instead of n(n−1)/2). Life cycle: generation, distribution/establishment, storage, use, backup/archival, change/renewal, destruction.","key management key life cycle KDC"],
+["Kerberos","D24",2,"1) Alice to AS: ID. AS returns TGT (enc with TGS key) + session key (enc with Alice's password key). 2) Alice to TGS: TGT + authenticator. TGS returns service ticket (enc with Bob's key) + new session key. 3) Alice to Bob: ticket + authenticator. 4) Bob replies timestamp+1 (mutual auth). Timestamps stop replay. Draw it as a sequence diagram.","kerberos authentication protocol explained"],
+["HTTPS","D23b",1,"HTTP over TLS. Handshake: hellos, server X.509 cert checked against CA, key exchange (ECDHE/RSA) gives session keys. Then bulk data with AES-GCM (hybrid: asymmetric for key, symmetric for data, MAC/AEAD for integrity).","how HTTPS TLS handshake works"],
+["E-cash","D24",2,"Digital money issued by a bank. Chaum blind signature: user blinds coin, bank signs, user unblinds, so bank cannot link coin to user (anonymity). Double-spending: online check of serial numbers, or offline scheme that reveals identity if spent twice.","digital cash chaum blind signature ecash"],
+["Quantum threats, PQC","D24",0,"Shor breaks RSA/DH/ECC. Grover halves symmetric/hash security, so use AES-256, SHA-384+. 'Harvest now, decrypt later'. PQC: lattice (Kyber/ML-KEM), hash-based, code-based.","quantum threat to cryptography Shor Grover post quantum"],
+["Entity auth, ZKP, Fiat-Shamir","D24 D23a D23b D21",0,"ZKP: completeness, soundness, zero-knowledge. Fiat-Shamir: v=s² mod N, x=r² mod N, Bob sends e, y=r·s^e mod N, check y²≡x·v^e. Dec24: x=36, y=24. Heads up: s=4 gives s²=16, not 9, so the check only passes with v=16 (37≡37). Mention that in the exam.","fiat shamir zero knowledge proof"],
+["PKI, X.509, hardware security (not in PYQs)","",0,"X.509 cert binds identity to public key, signed by CA. Side channels (timing, power/DPA), TPM, PUF are in the syllabus but never asked in PYQs. Low priority.","X.509 certificate PKI explained"]]
+];
+var KEY="actrk1",S={},filt="all",q="";
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var ctl=document.getElementById("ctl");
+[["all","All"],["todo","To do"],["hot","🔥 Asked 3+"],["gap","⚠️ Notes gaps"]].forEach(function(f){var b=document.createElement("button");b.textContent=f[1];b.onclick=function(){filt=f[0];render()};b.dataset.f=f[0];ctl.appendChild(b)});
+var inp=document.createElement("input");inp.placeholder="Search topic";inp.oninput=function(){q=inp.value.toLowerCase();render()};ctl.appendChild(inp);
+function render(){
+var h="",n=0,d=0;
+[].forEach.call(ctl.querySelectorAll("button"),function(b){b.className=b.dataset.f===filt?"on":""});
+D.forEach(function(u){var s="";
+u.slice(1).forEach(function(t,i){var id=t[0];n++;var dn=!!S[id];if(dn)d++;
+var ys=t[1]?t[1].split(" "):[];
+if(filt==="todo"&&dn)return;if(filt==="hot"&&ys.length<3)return;if(filt==="gap"&&t[2]===0)return;
+if(q&&id.toLowerCase().indexOf(q)<0)return;
+var cv=t[2]===2?'<span class="c gap">not in md</span>':t[2]===1?'<span class="c thin">thin in md</span>':'';
+var fr=ys.length?'<span class="c'+(ys.length>=3?' hot':'')+'">'+ys.length+(ys.length===1?' paper':' papers')+'</span><span class="c">'+ys.map(function(y){return P[y]}).join(", ")+'</span>':'<span class="c">0 papers</span>';
+s+='<details class="t'+(dn?' done':'')+'"><summary><input type="checkbox" data-id="'+id.replace(/"/g,"&quot;")+'"'+(dn?' checked':'')+' aria-label="Done"><div><div class="tt">'+id+'</div><div class="meta">'+fr+cv+'</div></div></summary><div class="b">'+t[3]+'<br><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(t[4])+'">▶ Find videos on YouTube</a></div></details>'});
+if(s)h+="<h2>"+u[0]+"</h2>"+s});
+document.getElementById("list").innerHTML=h||'<p class="sub">Nothing matches. Clear the filter or search.</p>';
+document.getElementById("pb").style.width=(n?d/n*100:0)+"%";
+document.getElementById("pt").textContent=d+" of "+n+" topics done";
+}
+document.getElementById("list").addEventListener("click",function(e){var c=e.target;if(c.type==="checkbox"){e.stopPropagation();S[c.dataset.id]=c.checked;save();var det=c.closest("details");det.classList.toggle("done",c.checked);var n=0,d=0;D.forEach(function(u){u.slice(1).forEach(function(t){n++;if(S[t[0]])d++})});document.getElementById("pb").style.width=d/n*100+"%";document.getElementById("pt").textContent=d+" of "+n+" topics done"}});
+document.getElementById("list").addEventListener("keydown",function(e){if(e.target.type==="checkbox"&&e.key===" ")e.stopPropagation()},true);
+document.getElementById("rs").onclick=function(){S={};save();render()};
+render();
+</script>
+</body>
+</html>
